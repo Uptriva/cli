@@ -7,7 +7,7 @@ func sanitizeBody(b []byte) string {
 		if r == '\t' || r == '\n' || r == '\r' {
 			return r
 		}
-		if r < 0x20 || r == 0x7f || r == 0x9b {
+		if r < 0x20 || r == 0x7f || (r >= 0x80 && r <= 0x9f) {
 			return -1
 		}
 		return r
@@ -19,7 +19,7 @@ func safe(s string) string {
 		if r == '\t' {
 			return r
 		}
-		if r < 0x20 || r == 0x7f || r == 0x9b || r == 0x2028 || r == 0x2029 {
+		if r < 0x20 || r == 0x7f || (r >= 0x80 && r <= 0x9f) || r == 0x2028 || r == 0x2029 {
 			return -1
 		}
 		return r

@@ -124,17 +124,17 @@ func applyCmd() *cobra.Command {
 					failed++
 					continue
 				}
-				fmt.Printf("  + contact %-14s created\n", ct.Name)
+				fmt.Printf("  + contact %-14s created\n", safe(ct.Name))
 				created++
 			}
 			for _, g := range doc.Groups {
 				var resp any
 				if err := cl.Post("/groups", map[string]any{"name": g.Name, "status_page_id": pageID}, &resp); err != nil {
-					fmt.Printf("  x group %-16s %s\n", g.Name, err)
+					fmt.Printf("  x group %-16s %s\n", safe(g.Name), err)
 					failed++
 					continue
 				}
-				fmt.Printf("  + group %-16s created\n", g.Name)
+				fmt.Printf("  + group %-16s created\n", safe(g.Name))
 				created++
 			}
 			fmt.Printf("\n%d created, %d updated, %d failed\n", created, updated, failed)

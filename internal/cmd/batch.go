@@ -112,13 +112,13 @@ func heartbeatCmd() *cobra.Command {
 				token, _ = tok["heartbeat_token"].(string)
 			}
 			if token == "" {
-				return fmt.Errorf("monitor %q has no heartbeat token — is it a heartbeat monitor?", m.Name)
+				return fmt.Errorf("monitor %q has no heartbeat token — is it a heartbeat monitor?", safe(m.Name))
 			}
 			var resp any
 			if err := cl.PostPublic("/heartbeat/"+url.PathEscape(m.ID), "Bearer "+token, &resp); err != nil {
 				return err
 			}
-			fmt.Printf("Heartbeat sent for %q\n", m.Name)
+			fmt.Printf("Heartbeat sent for %q\n", safe(m.Name))
 			return nil
 		},
 	}
@@ -174,7 +174,7 @@ func overviewCmd() *cobra.Command {
 				if m.Latency > 0 {
 					lat = fmt.Sprintf("%dms", m.Latency)
 				}
-				fmt.Fprintf(w, "%s\t%s\t%.2f%%\t%s\t%s\n", m.Name, colorStatus(m.Status), m.Uptime, lat, m.Page)
+				fmt.Fprintf(w, "%s\t%s\t%.2f%%\t%s\t%s\n", safe(m.Name), colorStatus(m.Status), m.Uptime, lat, safe(m.Page))
 			}
 			w.Flush()
 			if len(resp.TopAgents) > 0 {
@@ -182,7 +182,7 @@ func overviewCmd() *cobra.Command {
 				w = tabwriter.NewWriter(os.Stdout, 0, 4, 2, ' ', 0)
 				fmt.Fprintln(w, "\033[2mAGENT\tCPU\tRAM\tDISK\tREGION\033[0m")
 				for _, a := range resp.TopAgents {
-					fmt.Fprintf(w, "%s\t%.0f%%\t%.0f%%\t%.0f%%\t%s\n", a.Name, a.CPU, a.RAM, a.Disk, a.Region)
+					fmt.Fprintf(w, "%s\t%.0f%%\t%.0f%%\t%.0f%%\t%s\n", safe(a.Name), a.CPU, a.RAM, a.Disk, safe(a.Region))
 				}
 				w.Flush()
 			}
