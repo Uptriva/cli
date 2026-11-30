@@ -56,7 +56,7 @@ func contactsCmd() *cobra.Command {
 					}
 					return "-"
 				}
-				fmt.Fprintf(w, "%s\t%v\t%s\t%s\t%s\t%s\t%s\n", id, safe(str("name")), safe(str("email")), str("sms"), str("phone"), yes("slack_configured"), yes("telegram_configured"))
+				fmt.Fprintf(w, "%s\t%v\t%s\t%s\t%s\t%s\t%s\n", id, safe(str("name")), safe(str("email")), safe(str("sms")), safe(str("phone")), yes("slack_configured"), yes("telegram_configured"))
 			}
 			return w.Flush()
 		},

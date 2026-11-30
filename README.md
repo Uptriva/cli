@@ -55,6 +55,42 @@ uptriva auth whoami, uptriva auth logout
 Most commands that take an id also take a name — `uptriva monitors pause Website`
 works the same as the UUID. `-o json` works everywhere and pipes into `jq`.
 
+## Security
+
+Self-updates (`uptriva update`) are verified in two layers:
+
+1. The binary is checked against the SHA256 sum in the release's `checksums.txt`
+   before anything touches your disk — a corrupt or tampered download is refused.
+2. Release artifacts are built in GitHub Actions with [SLSA build provenance](https://slsa.dev)
+   attestations and the checksum file is signed with cosign (keyless, sigstore).
+   To verify a download yourself:
+
+   ```sh
+   cosign verify-blob \
+     --signature checksums.txt.sig \
+     --bundle checksums.txt.sigstore.json \
+     --certificate-identity-regexp "https://github.com/uptriva/cli" \
+     --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+     checksums.txt
+   ```
+
+   `uptriva update` itself currently verifies the checksum (layer 1) but not the
+   cosign signature — both come from the same GitHub release, so the built-in check
+   protects against corruption and mirror tampering, not against a compromised
+   release pipeline. Run the cosign verification above before installing if you
+   need the stronger guarantee.
+
+Hardening in the client itself:
+
+- plain-HTTP API endpoints are refused unless they point at localhost
+- all server-controlled strings are stripped of terminal control characters
+  before printing (ANSI/OSC injection through monitor names, error messages, …)
+- destructive actions require an exact name or unambiguous id — fuzzy substring
+  matching never silently picks between multiple monitors
+- the token file is written with `0600` permissions under your user config dir
+- never pass tokens as command-line flags in shared shells — `uptriva auth login`
+  prompts interactively for a reason
+
 ## AI agents
 
 [`llms.txt`](llms.txt) documents the command surface, auth model, output

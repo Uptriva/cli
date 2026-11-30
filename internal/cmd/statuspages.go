@@ -120,7 +120,7 @@ func statusPagesCmd() *cobra.Command {
 			if len(id) > 8 {
 				id = id[:8]
 			}
-			fmt.Fprintf(w, "%s\t%v\t%v\n", id, pg["name"], pg["slug"])
+			fmt.Fprintf(w, "%s\t%s\t%s\n", id, safe(fmt.Sprint(pg["name"])), safe(fmt.Sprint(pg["slug"])))
 		}
 		return w.Flush()
 	}

@@ -27,25 +27,40 @@ func colorStatus(s string) string {
 	}
 }
 
+func matchMonitor(all []monitor, arg string) (*monitor, error) {
+	if strings.TrimSpace(arg) == "" {
+		return nil, fmt.Errorf("empty monitor selector")
+	}
+	low := strings.ToLower(arg)
+	var subs []*monitor
+	for i := range all {
+		m := &all[i]
+		if strings.HasPrefix(m.ID, arg) || strings.EqualFold(m.Name, arg) {
+			return m, nil
+		}
+		if m.Name != "" && strings.Contains(strings.ToLower(m.Name), low) {
+			subs = append(subs, m)
+		}
+	}
+	if len(subs) == 1 {
+		return subs[0], nil
+	}
+	if len(subs) > 1 {
+		names := make([]string, 0, len(subs))
+		for _, m := range subs {
+			names = append(names, fmt.Sprintf("%q", safe(m.Name)))
+		}
+		return nil, fmt.Errorf("ambiguous selector %q matches %d monitors (%s) — use the exact name or id", arg, len(subs), strings.Join(names, ", "))
+	}
+	return nil, fmt.Errorf("no monitor matching %q", arg)
+}
+
 func findMonitor(cl *api.Client, arg string) (*monitor, error) {
 	var all []monitor
 	if err := cl.Get("/monitors", &all); err != nil {
 		return nil, err
 	}
-	low := strings.ToLower(arg)
-	var match *monitor
-	for i, m := range all {
-		if strings.HasPrefix(m.ID, arg) || strings.EqualFold(m.Name, arg) {
-			return &all[i], nil
-		}
-		if m.Name != "" && (strings.Contains(low, strings.ToLower(m.Name)) || strings.Contains(strings.ToLower(m.Name), low)) {
-			match = &all[i]
-		}
-	}
-	if match == nil {
-		return nil, fmt.Errorf("no monitor matching %q", arg)
-	}
-	return match, nil
+	return matchMonitor(all, arg)
 }
 
 type monitor struct {
@@ -205,7 +220,7 @@ func monitorsCmd() *cobra.Command {
 					return err
 				}
 				if method == "DELETE" {
-					if err := cl.Delete("/monitors/" + m.ID + suffix); err != nil {
+					if err := cl.Delete("/monitors/" + url.PathEscape(m.ID) + suffix); err != nil {
 						return err
 					}
 					fmt.Printf("%s monitor %q\n", past[verb], safe(m.Name))

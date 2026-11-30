@@ -87,7 +87,7 @@ func webhooksCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			return cl.Delete("/webhooks/" + args[0])
+			return cl.Delete("/webhooks/" + url.PathEscape(args[0]))
 		},
 	}
 	test := &cobra.Command{
