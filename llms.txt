@@ -45,6 +45,14 @@ agents                           fleet status
 agents enroll-token --name <n>   issue an enrollment token
 agent-events acknowledge|resolve|reopen <id>
 
+connections                      connection hub list (docker/kubernetes/smokeping) + usage/limit
+connections show <id|name>       capabilities and config detail
+connections delete <id|name>     delete connection, revokes ingest tokens
+connections events <id|name> [--hours N]     lifecycle/warning events
+connections logs <id|name> [--hours N]       observability logs
+connections docker-stats <id|name> [--hours N]   per-container resource stats
+connections kube-metrics <id|name> [--hours N]   kubernetes pod metrics
+
 sla get|targets --status-page <id>
 overview                         uptime summary + top agents
 auth login|logout|whoami
