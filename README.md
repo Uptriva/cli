@@ -47,6 +47,11 @@ uptriva agents                             fleet status
 uptriva agents enroll-token --name ci      enrollment tokens
 uptriva agent-events acknowledge|resolve|reopen <id>
 
+uptriva connections                        connection hub (docker, kubernetes, smokeping)
+uptriva connections events|logs <name>     observability feeds
+uptriva connections docker-stats|kube-metrics <name>
+uptriva connections delete <name>
+
 uptriva sla get|targets                    SLA stats
 uptriva overview                           account overview
 uptriva auth whoami, uptriva auth logout
